@@ -1,0 +1,115 @@
+<!DOCTYPE html> <!-- Declara que este é um documento HTML5 -->
+
+<html>
+<head>
+    <meta charset="UTF-8"> <!-- Define codificação de caracteres UTF-8 -->
+    <title>Bloco de Notas</title> <!-- Título que aparece na aba do navegador -->
+ <style>
+    body { 
+        font-family: Arial; /* Define a fonte do corpo como Arial */
+        padding: 20px;      /* Espaçamento interno de 20px em todos os lados */
+        background: #eee;   /* Cor de fundo do corpo da página */
+    }
+    .nota { 
+        padding: 5px;         /* Espaçamento interno da nota */
+        background: #fff;     /* Cor de fundo da nota */
+        border: 1px solid #ccc; /* Borda cinza em volta da nota */
+    }
+    input, textarea, button { 
+        display: block;       /* Cada elemento ocupa linha inteira */
+        width: 100%;          /* Largura máxima do elemento */
+        margin: 5px 0;        /* Espaço acima e abaixo de 5px */
+    }
+    #conteudo { 
+        height: 200px;        /* Define a altura do textarea específico */
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Bloco de Notas</h1> <!-- Título visível -->
+
+<button onclick="novaNota()">Nova Nota</button> <!-- Botão para criar nova nota -->
+
+<div id="listaNotas"></div> <!-- Container onde a lista de notas será exibida -->
+
+<input type="text" id="titulo" placeholder="Título"> <!-- Campo para digitar o título da nota -->
+
+<textarea id="conteudo" placeholder="Conteúdo..."></textarea> <!-- Campo para digitar o conteúdo da nota -->
+
+<button onclick="salvarNota()">Salvar</button> <!-- Botão para salvar a nota atual -->
+
+<button onclick="excluirNota()">Excluir</button> <!-- Botão para excluir a nota atual -->
+
+<script>
+let notas = [];       // Array que armazena todas as notas
+let notaAtual = null; // Índice da nota que está sendo editada
+
+// Função para carregar notas salvas no localStorage
+function carregar() {
+    const salvar = localStorage.getItem("notas"); // Recupera notas do storage
+    if(salvar) notas = JSON.parse(salvar);       // Converte JSON para array
+    atualizarLista();                             // Atualiza lista na tela
+}
+
+// Função para salvar notas no localStorage
+function salvarStorage() {
+    localStorage.setItem("notas", JSON.stringify(notas)); // Converte array para JSON e salva
+}
+
+// Função para atualizar a lista de notas visível
+function atualizarLista() {
+    const lista = document.getElementById("listaNotas"); // Pega o container da lista
+    lista.innerHTML = "";                                 // Limpa lista atual
+    notas.forEach((n, i) => {                             // Para cada nota
+        const div = document.createElement("div");        // Cria bloco
+        div.className = "nota";                           // Aplica estilo
+        div.textContent = n.titulo || "Sem título";      // Mostra título ou "Sem título"
+        div.onclick = () => abrirNota(i);                 // Ao clicar, abre a nota
+        lista.appendChild(div);                           // Adiciona à lista
+    });
+}
+
+// Função para criar nova nota
+function novaNota() {
+    notas.push({titulo:"", conteudo:""}); // Adiciona nova nota vazia
+    notaAtual = notas.length - 1;         // Define como nota atual
+    abrirNota(notaAtual);                 // Abre no editor
+    salvarStorage();                      // Salva no storage
+    atualizarLista();                     // Atualiza lista na tela
+}
+
+// Função para abrir uma nota existente
+function abrirNota(i) {
+    notaAtual = i;                                         // Define nota atual
+    document.getElementById("titulo").value = notas[i].titulo;   // Preenche título
+    document.getElementById("conteudo").value = notas[i].conteudo; // Preenche conteúdo
+}
+
+// Função para salvar alterações da nota atual
+function salvarNota() {
+    if(notaAtual === null) return;                         // Se nenhuma nota aberta, não faz nada
+    notas[notaAtual].titulo = document.getElementById("titulo").value; // Atualiza título
+    notas[notaAtual].conteudo = document.getElementById("conteudo").value; // Atualiza conteúdo
+    salvarStorage();                                       // Salva no storage
+    atualizarLista();                                      // Atualiza lista para refletir alterações
+}
+
+// Função para excluir nota atual
+function excluirNota() {
+    if(notaAtual === null) return;                          // Se nenhuma nota aberta, não faz nada
+    if(!confirm("Deseja realmente excluir esta nota?")) return; // Confirma exclusão
+    notas.splice(notaAtual, 1);                             // Remove nota do array
+    notaAtual = null;                                       // Nenhuma nota selecionada
+    document.getElementById("titulo").value = "";           // Limpa título
+    document.getElementById("conteudo").value = "";         // Limpa conteúdo
+    salvarStorage();                                        // Salva alterações
+    atualizarLista();                                       // Atualiza lista
+}
+
+carregar(); // Chama função inicial para carregar notas do storage
+</script>
+
+</body>
+</html>

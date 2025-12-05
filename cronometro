@@ -1,0 +1,114 @@
+<!DOCTYPE html> <!-- Declara que o documento é HTML5 -->
+<html>
+<head>
+    <meta charset="UTF-8"> <!-- Define a codificação como UTF-8 -->
+    <title>Cronômetro Simples</title> <!-- Título que aparece na aba do navegador -->
+    <style> /* Início do CSS */
+        body { 
+            font-family: Arial, sans-serif; /* Define a fonte da página */
+            display: flex; /* Alinha os elementos na tela */
+            justify-content: center; /* Centraliza horizontalmente o conteúdo */
+            padding: 40px; /* Espaçamento interno da página */
+        }
+        .cronometro { 
+            background: #fff; /* Fundo branco para o container */
+            padding: 20px; /* Espaçamento interno */
+            width: 300px; /* Largura do cronômetro */
+            text-align: center; /* Centraliza o texto dentro do container */
+        }
+        #tempo { 
+            margin: 15px 0; /* Espaço acima e abaixo do visor */
+        }
+        button { 
+            padding: 10px 15px; /* Espaçamento interno dos botões */
+            margin: 5px; /* Espaçamento entre os botões */
+        }
+        ul { 
+            list-style: none; /* Remove marcadores da lista */
+            padding: 0; /* Remove espeço interno padrão */
+            text-align: left; /* Alinha os itens à esquerda */
+            margin-top: 10px; /* Espaço acima da lista */
+        }
+        ul li { 
+            padding: 5px; /* Espaçamento interno de cada item */
+            margin-bottom: 4px; /* Espaço abaixo de cada item */
+        }
+    </style> /* Fim do CSS */
+</head>
+<body>
+    <div class="cronometro"> <!-- Container principal do cronômetro -->
+        <h1>Cronômetro</h1> <!-- Título do cronômetro -->
+        <div id="tempo">00:00:00.000</div> <!-- Visor que mostra o tempo -->
+        <button id="iniciar">Iniciar</button> <!-- Botão para iniciar -->
+        <button id="pausar">Pausar</button> <!-- Botão para pausar -->
+        <button id="parar">Parar</button> <!-- Botão para parar -->
+        <h3>Pausas:</h3> <!-- Título da lista de pausas -->
+        <ul id="listaPausas"></ul> <!-- Lista onde as pausas serão exibidas -->
+    </div>
+
+    <script> <!-- Início do JavaScript -->
+        const tempoElement = document.getElementById("tempo"); // Elemento que mostra o tempo
+        const iniciarBtn = document.getElementById("iniciar"); // Botão iniciar
+        const pausarBtn = document.getElementById("pausar"); // Botão pausar
+        const pararBtn = document.getElementById("parar"); // Botão parar
+        const listaPausas = document.getElementById("listaPausas"); // Lista de pausas
+
+        let inicioTempo = 0; // Hora de início do cronômetro
+        let tempoDecorrido = 0; // Tempo acumulado antes de pausar
+        let intervalo = null; // Guarda o tempo que foi parado
+        let executando = false; // Indica se o cronômetro está rodando
+
+        function atualizarTempo() { // Função para atualizar o visor
+            const agora = Date.now(); // Hora atual em milissegundos
+            const diferenca = agora - inicioTempo + tempoDecorrido; // Tempo total decorrido
+            const horas = Math.floor(diferenca / 3600000); // Converte para horas
+            const minutos = Math.floor((diferenca % 3600000) / 60000); // Converte para minutos restantes
+            const segundos = Math.floor((diferenca % 60000) / 1000); // Converte para segundos restantes
+            const ms = diferenca % 1000; // Milissegundos restantes
+            tempoElement.textContent = // Atualiza o visor
+                `${String(horas).padStart(2,"0")}:` +
+                `${String(minutos).padStart(2,"0")}:` +
+                `${String(segundos).padStart(2,"0")}.` +
+                `${String(ms).padStart(3,"0")}`;
+        }
+
+        function iniciar() { // Inicia o cronômetro
+            if (!executando) { // Só inicia se não estiver rodando
+                inicioTempo = Date.now(); // Marca hora de início
+                intervalo = setInterval(atualizarTempo, 10); // Atualiza a cada 10ms
+                executando = true; // Marca como executando
+            }
+        }
+
+        function pausar() { // Pausa o cronômetro
+            if (executando) { // Só pausa se estiver executando
+                clearInterval(intervalo); // Para a atualização
+                tempoDecorrido += Date.now() - inicioTempo; // Acumula tempo decorrido
+                executando = false; // Marca como pausado
+                const item = document.createElement("li"); // Cria item de lista
+                item.textContent = "Pausa: " + tempoElement.textContent; // Define texto do item
+                listaPausas.appendChild(item); // Adiciona item à lista de pausas
+            }
+        }
+
+        function parar() { // Para e reseta o cronômetro
+            clearInterval(intervalo); // Para qualquer atualização
+            executando = false; // Marca como parado
+            inicioTempo = 0; // Zera início
+            tempoDecorrido = 0; // Zera tempo decorrido
+            tempoElement.textContent = "00:00:00.000"; // Reseta visor
+            listaPausas.innerHTML = ""; // Limpa lista de pausas
+        }
+
+        iniciarBtn.addEventListener("click", iniciar); // Evento clique iniciar
+        pausarBtn.addEventListener("click", pausar); // Evento clique pausar
+        pararBtn.addEventListener("click", parar); // Evento clique parar
+
+        document.addEventListener("keydown", function(e) { // Atalhos de teclado
+            if (e.key === "i") iniciar(); // 'i' inicia
+            if (e.key === "p") pausar(); // 'p' pausa
+            if (e.key === "s") parar(); // 's' para
+        });
+    </script>
+</body>
+</html>
